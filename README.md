@@ -2,7 +2,11 @@
 
 Typed internal service contracts for [Atto Studio](https://github.com/atto-studio).
 
-> Status: documentation/bootstrap only. All capabilities and tests below are proposed requirements, not verified implementations. No release or build instructions exist yet.
+**Rust prototype.** The in-memory patch type checks document identity, revision and UTF-8 byte limits. Wire encoding remains open. The broader capabilities and acceptance criteria below remain design goals.
+
+## Local checks
+
+With stable Rust and Cargo installed, run `cargo test --offline --all-targets` from the repository root. The initial tests use only the standard library.
 
 ## Scope and ownership
 
