@@ -2,7 +2,48 @@
 
 Typed internal service contracts for [Atto Studio](https://github.com/atto-studio).
 
-> Status: documentation/bootstrap only. All capabilities and tests below are proposed requirements, not verified implementations. No release or build instructions exist yet.
+> Status: local hardened scaffold of the versioned internal service contracts, with fixtures and negative parsing tests. Nothing is published; remote CI and non-host platforms are NOT_EXECUTED.
+
+## Implementation status
+
+- Typed versioned message schemas exchanged between IDE, harness and local services.
+- Bounded messages (1 MiB), text payloads (256 KiB) and patch operation counts (1024); oversized input is rejected, not truncated.
+- Validated identifiers on construction and deserialization; structured stable error codes that do not echo untrusted payloads.
+- Transactional patches reject stale base revisions; fixtures `fixtures/hello.json`, `patch.json`, `ack.json` round-trip in tests.
+
+## Build and test
+
+Use a current stable Rust toolchain (verified with rustc/cargo 1.98.0):
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test --all-targets --all-features
+```
+
+## Verification record
+
+- Date: 2026-12-20
+- Platform: macOS 26.6.2 arm64 (Apple Silicon)
+- Toolchain: rustc 1.98.0 (88d9e12ae 2026-08-18), cargo 1.98.0 (797e8a9bc 2026-08-05)
+- Implementation revision: `e8f11c14bb72b284347b1e4f6216035db8bb5ec9` (this README status update is the following documentation-only commit)
+- Source audit: no `LICENSE` file added (licensing pending); `#![forbid(unsafe_code)]`; crate lints deny `clippy::all` and `missing_docs`; shell-interpolation greps clean; `src` has no `unwrap`/`expect` (test code uses `expect` only in tests).
+- Evidence labels: `VERIFIED` = command executed locally with the stated outcome; `FAILED` = executed and failed (none at final verification); `NOT_EXECUTED` = not run or not available.
+
+| Check | Outcome |
+| --- | --- |
+| Formatting: `cargo fmt --all -- --check` | VERIFIED (pass) |
+| Lints: `cargo clippy --all-targets --all-features -- -D warnings` | VERIFIED (pass) |
+| Tests: `cargo test --all-targets --all-features` | VERIFIED (16 passed, 0 failed) |
+| GitHub Actions CI on remote runners | NOT_EXECUTED (workflow added; no remote run observed at verification time) |
+| Linux and Windows builds/tests | NOT_EXECUTED (not run) |
+
+## Known limitations and non-claims
+
+- No network transport or live service integration is implemented; this crate owns schemas and validation only.
+- External agent protocol messages are intentionally owned by `atto-studio-agent-protocol`, not this crate.
+- Cross-platform and remote GitHub Actions CI are NOT_EXECUTED.
+
 
 ## Scope and ownership
 
