@@ -2,7 +2,7 @@
 
 Typed internal service contracts for [Atto Studio](https://github.com/atto-studio).
 
-> Status: local hardened scaffold of the versioned internal service contracts, with fixtures and negative parsing tests. Nothing is published; remote CI and non-host platforms are NOT_EXECUTED.
+> Status: local hardened scaffold of the versioned internal service contracts, with fixtures and negative parsing tests. Nothing is published; Linux CI passed on GitHub Actions; Windows and other non-host platforms are NOT_EXECUTED.
 
 ## Implementation status
 
@@ -36,14 +36,14 @@ cargo test --all-targets --all-features
 | Formatting: `cargo fmt --all -- --check` | VERIFIED (pass) |
 | Lints: `cargo clippy --all-targets --all-features -- -D warnings` | VERIFIED (pass) |
 | Tests: `cargo test --all-targets --all-features` | VERIFIED (17 passed, 0 failed) |
-| GitHub Actions CI on remote runners | NOT_EXECUTED (workflow added; no remote run observed at verification time) |
-| Linux and Windows builds/tests | NOT_EXECUTED (not run) |
+| GitHub Actions CI on `ubuntu-latest` | VERIFIED (run 50713147273 passed for revision `746bfd0ab1bc94416e0cdcf703d26db924fc876d`) |
+| Windows builds/tests | NOT_EXECUTED (no Windows runner configured) |
 
 ## Known limitations and non-claims
 
 - No network transport or live service integration is implemented; this crate owns schemas and validation only.
 - External agent protocol messages are intentionally owned by `atto-studio-agent-protocol`, not this crate.
-- Cross-platform and remote GitHub Actions CI are NOT_EXECUTED.
+- Linux CI passed on GitHub Actions; Windows and other non-host platforms are NOT_EXECUTED.
 
 
 ## Scope and ownership
