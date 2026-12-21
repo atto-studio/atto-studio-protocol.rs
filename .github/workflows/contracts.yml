@@ -10,4 +10,4 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: cargo test --offline --all-targets
+      - run: cargo test --all-targets
