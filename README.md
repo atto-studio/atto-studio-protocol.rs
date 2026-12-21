@@ -10,6 +10,7 @@ Typed internal service contracts for [Atto Studio](https://github.com/atto-studi
 - Bounded messages (1 MiB), text payloads (256 KiB) and patch operation counts (1024); oversized input is rejected, not truncated.
 - Validated identifiers on construction and deserialization; structured stable error codes that do not echo untrusted payloads.
 - Transactional patches reject stale base revisions; fixtures `fixtures/hello.json`, `patch.json`, `ack.json` round-trip in tests.
+- Compatibility `Patch` / `Conflict` whole-buffer contract from the earlier prototype (`Patch::next_revision`); newer service traffic uses `DocumentPatch`.
 
 ## Build and test
 

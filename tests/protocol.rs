@@ -1,8 +1,9 @@
 //! Integration tests for the internal protocol contracts.
 
 use atto_studio_protocol::{
-    Document, DocumentId, DocumentStore, Envelope, Event, EventKind, EventLog, Patch, PatchOp,
-    Payload, ProtocolError, ProtocolVersion, SessionId, MAX_MESSAGE_BYTES, MAX_TEXT_BYTES,
+    Conflict, Document, DocumentId, DocumentPatch as Patch, DocumentStore, Envelope, Event,
+    EventKind, EventLog, PatchOp, Payload, ProtocolError, ProtocolVersion, SessionId,
+    MAX_MESSAGE_BYTES, MAX_TEXT_BYTES,
 };
 
 fn doc_id(value: &str) -> DocumentId {
@@ -266,4 +267,24 @@ fn event_log_requires_monotonic_sequence() {
         "invalid_identifier"
     );
     assert_eq!(log.events().len(), 1);
+}
+
+#[test]
+fn prototype_patch_checks_identity_version_and_utf8_bytes() {
+    use atto_studio_protocol::Patch;
+
+    let mut patch = Patch {
+        document: 1,
+        revision: 3,
+        replacement: "é".into(),
+    };
+    assert_eq!(patch.next_revision(1, 3, 2), Ok(4));
+    assert_eq!(patch.next_revision(1, 3, 1), Err(Conflict::TooLarge));
+    assert_eq!(patch.next_revision(2, 3, 2), Err(Conflict::WrongDocument));
+    assert_eq!(patch.next_revision(1, 4, 2), Err(Conflict::Stale));
+    patch.revision = u64::MAX;
+    assert_eq!(
+        patch.next_revision(1, u64::MAX, 2),
+        Err(Conflict::Exhausted)
+    );
 }

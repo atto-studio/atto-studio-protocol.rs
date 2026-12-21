@@ -283,6 +283,59 @@ macro_rules! validated_id {
 validated_id!(SessionId, "session");
 validated_id!(DocumentId, "document");
 
+/// Conflict categories for the earlier whole-buffer patch contract.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Conflict {
+    /// The patch named a different document.
+    WrongDocument,
+    /// The patch named a different base revision.
+    Stale,
+    /// The replacement exceeded the configured byte limit.
+    TooLarge,
+    /// The revision counter would overflow.
+    Exhausted,
+}
+
+/// A proposed whole-buffer replacement retained from the earlier prototype
+/// contract. The host owns authorization; normal service traffic uses
+/// [`DocumentPatch`] instead.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Patch {
+    /// Target document numeric id.
+    pub document: u64,
+    /// Revision the replacement was computed against.
+    pub revision: u64,
+    /// Complete replacement text.
+    pub replacement: String,
+}
+
+impl Patch {
+    /// Validate identity, revision and UTF-8 byte length, then return the next
+    /// revision.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Conflict`] when the document or revision does not match, the
+    /// replacement exceeds `limit` bytes, or the revision would overflow.
+    pub fn next_revision(
+        &self,
+        document: u64,
+        revision: u64,
+        limit: usize,
+    ) -> Result<u64, Conflict> {
+        if self.document != document {
+            return Err(Conflict::WrongDocument);
+        }
+        if self.revision != revision {
+            return Err(Conflict::Stale);
+        }
+        if self.replacement.len() > limit {
+            return Err(Conflict::TooLarge);
+        }
+        revision.checked_add(1).ok_or(Conflict::Exhausted)
+    }
+}
+
 /// A single edit operation inside a transactional patch.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
@@ -328,7 +381,7 @@ impl PatchOp {
 /// A transactional patch against one document revision.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Patch {
+pub struct DocumentPatch {
     /// Target document.
     pub document_id: DocumentId,
     /// Revision the patch was computed against.
@@ -337,7 +390,7 @@ pub struct Patch {
     pub ops: Vec<PatchOp>,
 }
 
-impl Patch {
+impl DocumentPatch {
     /// Construct a patch, validating operation count and text bounds.
     pub fn new(
         document_id: DocumentId,
@@ -394,7 +447,7 @@ impl Document {
     }
 
     /// Apply a patch transactionally. On any error the document is unchanged.
-    pub fn apply_patch(&mut self, patch: &Patch) -> Result<u64, ProtocolError> {
+    pub fn apply_patch(&mut self, patch: &DocumentPatch) -> Result<u64, ProtocolError> {
         if patch.document_id != self.id {
             return Err(ProtocolError::WrongDocument);
         }
@@ -495,7 +548,7 @@ impl DocumentStore {
     }
 
     /// Apply a patch by document id.
-    pub fn apply_patch(&mut self, patch: &Patch) -> Result<u64, ProtocolError> {
+    pub fn apply_patch(&mut self, patch: &DocumentPatch) -> Result<u64, ProtocolError> {
         let document = self
             .documents
             .get_mut(&patch.document_id)
@@ -641,7 +694,7 @@ pub enum Payload {
         client: String,
     },
     /// A transactional document patch.
-    Patch(Patch),
+    Patch(DocumentPatch),
     /// A session event.
     Event(Event),
     /// A structured error response.
