@@ -1,0 +1,1 @@
+{"version":{"major":1,"minor":0},"payload":{"type":"patch","document_id":"doc-1","base_revision":0,"ops":[{"op":"insert","offset":0,"text":"hello"}]}}

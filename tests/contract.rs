@@ -33,14 +33,20 @@ fn replacement_exactly_at_limit_is_accepted() {
 
 #[test]
 fn replacement_one_byte_over_limit_is_rejected() {
-    assert_eq!(patch(1, 0, "abcde").next_revision(1, 0, 4), Err(Conflict::TooLarge));
+    assert_eq!(
+        patch(1, 0, "abcde").next_revision(1, 0, 4),
+        Err(Conflict::TooLarge)
+    );
 }
 
 #[test]
 fn limit_is_measured_in_bytes_not_characters() {
     // "é" is two UTF-8 bytes: it fits a 2-byte limit even though it is one character.
     assert_eq!(patch(1, 0, "é").next_revision(1, 0, 2), Ok(1));
-    assert_eq!(patch(1, 0, "é").next_revision(1, 0, 1), Err(Conflict::TooLarge));
+    assert_eq!(
+        patch(1, 0, "é").next_revision(1, 0, 1),
+        Err(Conflict::TooLarge)
+    );
 }
 
 #[test]
@@ -54,7 +60,10 @@ fn wrong_document_is_rejected_before_size_checks() {
 
 #[test]
 fn stale_revision_is_rejected_before_size_checks() {
-    assert_eq!(patch(1, 0, "toolong").next_revision(1, 3, 2), Err(Conflict::Stale));
+    assert_eq!(
+        patch(1, 0, "toolong").next_revision(1, 3, 2),
+        Err(Conflict::Stale)
+    );
 }
 
 #[test]
